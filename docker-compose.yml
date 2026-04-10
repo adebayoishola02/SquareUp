@@ -12,29 +12,29 @@ services:
             - "8093:8093"
         command: php artisan serve --host=0.0.0.0 --port=8093
         networks:
-            - dispatchserver_quareup_network
+            - dispatchserver_squareup_network
         depends_on:
             - db
 
     db:
         image: mysql:8.3
-        container_name: dispatchserver_quareup_db
+        container_name: dispatchserver_squareup_db
         restart: unless-stopped
         environment:
             MYSQL_ROOT_PASSWORD: rootpassword
-            MYSQL_DATABASE: dispatchserver_quareup
+            MYSQL_DATABASE: dispatchserver_squareup
             MYSQL_USER: rootuser
             MYSQL_PASSWORD: rootpassword
         ports:
             - "8929:3306"
         volumes:
-            - dispatchserver_quareup_dbdata:/var/lib/mysql
+            - dispatchserver_squareup_dbdata:/var/lib/mysql
         networks:
-            - dispatchserver_quareup_network
+            - dispatchserver_squareup_network
 
     phpmyadmin:
         image: phpmyadmin/phpmyadmin:latest
-        container_name: dispatchserver_quareup_phpmyadmin
+        container_name: dispatchserver_squareup_phpmyadmin
         restart: unless-stopped
         environment:
             PMA_HOST: db
@@ -44,12 +44,12 @@ services:
         ports:
             - "8120:80"
         networks:
-            - dispatchserver_quareup_network
+            - dispatchserver_squareup_network
         depends_on:
             - db
 
 networks:
-    dispatchserver_quareup_network:
+    dispatchserver_squareup_network:
 
 volumes:
-    dispatchserver_quareup_dbdata:
+    dispatchserver_squareup_dbdata:
