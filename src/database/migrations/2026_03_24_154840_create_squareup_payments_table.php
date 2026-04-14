@@ -18,7 +18,7 @@ return new class extends Migration
             $table->uuid('company_uuid');
             $table->uuid('created_by_uuid');
 
-            $table->string('square_account_uid');
+            $table->string('square_account_uuid');
             $table->string('customer_profile_uuid')->nullable();
             $table->string('card_uuid')->nullable();
 
@@ -33,7 +33,7 @@ return new class extends Migration
             $table->string('receipt_url')->nullable();
             $table->timestamps();
 
-            $table->index(['company_uuid', 'square_account_uid']);
+            $table->index(['company_uuid', 'square_account_uuid']);
             $table->index(['company_uuid', 'customer_profile_uuid']);
         });
     }

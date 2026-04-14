@@ -9,7 +9,6 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Exception;
 use Ramsey\Uuid\Uuid;
-use Square\Legacy\Models\CreatePaymentRequest;
 use Square\Payments\Requests\CreatePaymentRequest as RequestsCreatePaymentRequest;
 use Square\SquareClient;
 use Square\Types\Money;
@@ -27,7 +26,7 @@ class SquareupPaymentService
                 $q->where('customer_profile_uuid', 'like', "%{$filters['search']}%")
                     ->orWhere('card_uuid', 'like', "%{$filters['search']}%")
                     ->orWhere('square_payment_id', 'like', "%{$filters['search']}%")
-                    ->orWhere('square_account_uid', 'like', "%{$filters['search']}%");
+                    ->orWhere('square_account_uuid', 'like', "%{$filters['search']}%");
             });
         }
 
@@ -36,7 +35,7 @@ class SquareupPaymentService
 
     /**
      * Process payment - supports both:
-     * 1. Card on File (using saved card_uid)
+     * 1. Card on File (using saved card_uuid)
      * 2. Straight charge (using nonce from frontend)
      */
     public function processPayment(array $data, $user)
@@ -69,7 +68,7 @@ class SquareupPaymentService
             $payment->uuid                  = Uuid::uuid4()->toString();
             $payment->company_uuid          = $user->company_uuid;
             $payment->created_by_uuid       = $user->uuid;
-            $payment->square_account_uid    = $data['account_uuid'];
+            $payment->square_account_uuid   = $data['account_uuid'];
             $payment->customer_profile_uuid = $data['customer_profile_uuid'];
             $payment->amount                = $data['amount'];
             $payment->currency              = strtoupper($data['currency']);
@@ -79,12 +78,12 @@ class SquareupPaymentService
             $sourceId = null;
             $square_customer_id = null;
 
-            if (!empty($data['card_uid'])) {
+            if (!empty($data['card_uuid'])) {
                 // === CARD ON FILE FLOW ===
                 $card = SquareupCard::where('company_uuid', $user->company_uuid)
                     ->where('account_uuid', $data['account_uuid'])
                     ->where('customer_profile_uuid', $data['customer_profile_uuid'])
-                    ->where('uuid', $data['card_uid'])
+                    ->where('uuid', $data['card_uuid'])
                     ->firstOrFail();
 
 
@@ -98,7 +97,7 @@ class SquareupPaymentService
                 $payment->source_id = $sourceId;
                 // Optionally: you can also save this card on file here if you want (future enhancement)
             } else {
-                throw new Exception('Either card_uid or nonce must be provided.');
+                throw new Exception('Either card_uuid or nonce must be provided.');
             }
 
             // === REAL SQUARE PAYMENT CALL (SDK 45 style) ===
@@ -139,5 +138,12 @@ class SquareupPaymentService
 
             return $payment;
         });
+    }
+
+    public function findByUuid($user, string $uuid)
+    {
+        return SquareupPayment::where('company_uuid', $user->company_uuid)
+            ->where('uuid', $uuid)
+            ->firstOrFail();
     }
 }

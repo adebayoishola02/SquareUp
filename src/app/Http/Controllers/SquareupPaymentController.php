@@ -40,7 +40,7 @@ class SquareupPaymentController
     }
 
     /**
-     * Process a new payment using a saved card.
+     * Process a new payment.
      */
     public function process(ProcessSquareupPaymentRequest $request)
     {
@@ -55,7 +55,7 @@ class SquareupPaymentController
         } catch (ModelNotFoundException $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'Card not found for this customer profile.',
+                'message' => $e,
             ], 404);
         } catch (Exception $e) {
             Log::error('Failed to process Square payment', [
@@ -68,6 +68,34 @@ class SquareupPaymentController
                 'success' => false,
                 'message' => $e->getMessage(),
             ], 500);   // or 422 for validation-like errors
+        }
+    }
+
+    public function show(string $uuid)
+    {
+        try {
+            $record = $this->service->findByUuid(Auth::user(), $uuid);
+
+            return response()->json([
+                'success' => true,
+                'data'    => new SquareupPaymentResource($record),
+                'message' => 'Payment info retrieved successfully.'
+            ]);
+        } catch (ModelNotFoundException $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Payment not found.',
+            ], 404);
+        } catch (Exception $e) {
+            Log::error('Failed to retrieve payment info', [
+                'uuid'  => $uuid ?? null,
+                'error' => $e->getMessage(),
+            ]);
+
+            return response()->json([
+                'success' => false,
+                'message' => $e->getMessage(),
+            ], 500);
         }
     }
 }

@@ -23,7 +23,7 @@ return new class extends Migration
             $table->string('email_address')->nullable();
             $table->string('phone_number')->nullable();
             $table->string('square_reference_id'); //Customer's squares id/uuid
-            $table->string('square_customer_id'); //Customer's squares irefrence
+            $table->string('square_customer_id'); //Customer's squares refrence
             $table->string('note')->nullable();
             $table->string('birthday')->nullable();
             $table->string('address')->nullable();

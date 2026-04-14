@@ -15,13 +15,13 @@ class ProcessSquareupPaymentRequest extends FormRequest
     {
         return [
             'account_uuid'          => 'required', //|uuid|exists:squareup_accounts,uuid
-            'customer_profile_uuid' => 'nullable',
+            'customer_profile_uuid' => 'nullable|string|required_without:payment_method_id',
 
             // For Card on File (saved card)
-            'card_uid'              => 'nullable|string|required_without:nonce',
+            'card_uuid'              => 'nullable|string|required_without:nonce',
 
             // For Straight / One-time charge (new card via frontend SDK)
-            'nonce'                 => 'nullable|string|required_without:card_uid',
+            'nonce'                 => 'nullable|string|required_without:card_uuid',
 
             'amount'                => 'required|numeric|min:0.01',
             'currency'              => 'required|string|size:3', // e.g. USD, etc.

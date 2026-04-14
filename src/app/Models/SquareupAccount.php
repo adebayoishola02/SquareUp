@@ -25,7 +25,6 @@ class SquareupAccount extends Model
         'access_token'   => 'encrypted',
     ];
 
-
     public static function boot()
     {
         parent::boot();

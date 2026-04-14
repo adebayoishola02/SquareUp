@@ -2,7 +2,6 @@
 
 namespace App\Services;
 
-use App\Models\SquareupAccount;
 use App\Models\SquareupCustomerProfile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
